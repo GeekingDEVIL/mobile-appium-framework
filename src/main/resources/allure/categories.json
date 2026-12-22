@@ -1,0 +1,6 @@
+[
+  { "name": "App defects (assertion failed)", "matchedStatuses": ["failed"] },
+  { "name": "Element not found / timing", "matchedStatuses": ["broken"], "messageRegex": ".*(NoSuchElement|TimeoutException|StaleElement).*" },
+  { "name": "Session / device problems", "matchedStatuses": ["broken"], "messageRegex": ".*(SessionNotCreated|WebDriverException|appium|Appium).*" },
+  { "name": "Other infrastructure", "matchedStatuses": ["broken"] }
+]

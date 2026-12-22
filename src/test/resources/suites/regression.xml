@@ -1,0 +1,12 @@
+<suite name="Regression - app under test" verbose="1">
+  <listeners>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.TestListener"/>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.RetryTransformer"/>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.AllureEnvironmentListener"/>
+  </listeners>
+  <test name="regression">
+    <packages>
+      <package name="io.github.geekingdevil.mobile.tests"/>
+    </packages>
+  </test>
+</suite>

@@ -1,0 +1,17 @@
+<suite name="Smoke - app under test" verbose="1">
+  <listeners>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.TestListener"/>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.RetryTransformer"/>
+    <listener class-name="io.github.geekingdevil.mobile.listeners.AllureEnvironmentListener"/>
+  </listeners>
+  <test name="smoke">
+    <groups>
+      <run>
+        <include name="smoke"/>
+      </run>
+    </groups>
+    <packages>
+      <package name="io.github.geekingdevil.mobile.tests"/>
+    </packages>
+  </test>
+</suite>

@@ -1,0 +1,9 @@
+{
+  "platformName": "Android",
+  "automationName": "UiAutomator2",
+  "deviceName": "${BS_ANDROID_DEVICE:-Google Pixel 8}",
+  "platformVersion": "${BS_ANDROID_VERSION:-14.0}",
+  "app": "${BROWSERSTACK_APP:-bs://replace-with-uploaded-app-id}",
+  "appPackage": "com.wdiodemoapp",
+  "autoGrantPermissions": true
+}

@@ -1,0 +1,17 @@
+{
+  "platformName": "Android",
+  "automationName": "UiAutomator2",
+  "deviceName": "${ANDROID_DEVICE:-Android Emulator}",
+  "platformVersion": "${ANDROID_VERSION:-14}",
+  "app": "${APP_PATH:-apps/android.wdio.native.app.v2.2.0.apk}",
+  "appPackage": "com.wdiodemoapp",
+  "appActivity": "com.wdiodemoapp.MainActivity",
+  "appWaitActivity": "*",
+  "autoGrantPermissions": true,
+  "disableWindowAnimation": true,
+  "ignoreHiddenApiPolicyError": true,
+  "uiautomator2ServerLaunchTimeout": 90000,
+  "uiautomator2ServerInstallTimeout": 90000,
+  "adbExecTimeout": 60000,
+  "newCommandTimeout": 180
+}

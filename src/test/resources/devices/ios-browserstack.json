@@ -1,0 +1,8 @@
+{
+  "platformName": "iOS",
+  "automationName": "XCUITest",
+  "deviceName": "${BS_IOS_DEVICE:-iPhone 15}",
+  "platformVersion": "${BS_IOS_VERSION:-17}",
+  "app": "${BROWSERSTACK_APP:-bs://replace-with-uploaded-app-id}",
+  "bundleId": "org.wdiodemoapp"
+}

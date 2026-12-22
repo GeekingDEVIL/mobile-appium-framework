@@ -1,0 +1,9 @@
+target/
+apps/*
+!apps/.gitkeep
+allure-report/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store

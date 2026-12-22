@@ -1,0 +1,13 @@
+{
+  "platformName": "iOS",
+  "automationName": "XCUITest",
+  "deviceName": "${IOS_DEVICE:-iPhone 16}",
+  "platformVersion": "${IOS_VERSION:-18.2}",
+  "app": "${APP_PATH:-apps/wdiodemoapp.app}",
+  "bundleId": "org.wdiodemoapp",
+  "autoAcceptAlerts": false,
+  "wdaLaunchTimeout": 120000,
+  "wdaConnectionTimeout": 120000,
+  "simulatorStartupTimeout": 180000,
+  "newCommandTimeout": 180
+}

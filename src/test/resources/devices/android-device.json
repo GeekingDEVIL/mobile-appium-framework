@@ -1,0 +1,13 @@
+{
+  "platformName": "Android",
+  "automationName": "UiAutomator2",
+  "deviceName": "${ANDROID_DEVICE:-Android Device}",
+  "udid": "${ANDROID_UDID}",
+  "app": "${APP_PATH:-apps/android.wdio.native.app.v2.2.0.apk}",
+  "appPackage": "com.wdiodemoapp",
+  "appActivity": "com.wdiodemoapp.MainActivity",
+  "appWaitActivity": "*",
+  "autoGrantPermissions": true,
+  "noReset": false,
+  "newCommandTimeout": 180
+}

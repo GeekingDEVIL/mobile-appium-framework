@@ -1,0 +1,41 @@
+# Android emulator + Appium in one container (budtmo/docker-android), tests in another.
+# The app path is resolved by the Appium *server*, so ./apps is mounted into both containers at the same path.
+# Needs KVM on the host (Linux) and `scripts/download-app.sh android` run once.
+services:
+  android:
+    image: budtmo/docker-android:emulator_14.0
+    privileged: true
+    devices:
+      - /dev/kvm
+    environment:
+      EMULATOR_DEVICE: "Samsung Galaxy S10"
+      WEB_VNC: "true"
+      APPIUM: "true"
+      APPIUM_ADDITIONAL_ARGS: "--relaxed-security"
+    ports:
+      - "6080:6080"   # noVNC: watch the emulator in a browser
+      - "4723:4723"   # Appium
+    volumes:
+      - ./apps:/apps
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:4723/status && adb shell getprop sys.boot_completed | grep -q 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+
+  tests:
+    build: .
+    depends_on:
+      android:
+        condition: service_healthy
+    environment:
+      MOBILE_APPIUM_URL: http://android:4723
+      MOBILE_APPIUM_START: "false"
+      MOBILE_PLATFORM: android
+      MOBILE_PROFILE: android-emulator
+      APP_PATH: /apps/android.wdio.native.app.v2.2.0.apk
+      ANDROID_DEVICE: emulator-5554
+    volumes:
+      - ./apps:/apps
+      - ./target:/framework/target
+    command: ["-Dsuite=${SUITE:-smoke}"]

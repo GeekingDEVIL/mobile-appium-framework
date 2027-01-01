@@ -22,7 +22,8 @@ public class SwipeScreen extends BaseScreen {
     public static final List<String> CARD_TITLES = List.of(
             "Fully Open Source", "Great community", "JS.Foundation", "Support Videos", "Extendable", "Compatible");
 
-    private static final int MAX_SWIPE_ATTEMPTS = 3;
+    // Three snap-backs in a row were seen on a slow CI emulator.
+    private static final int MAX_SWIPE_ATTEMPTS = 8;
 
     @AndroidFindBy(accessibility = "Swipe-screen")
     @iOSXCUITFindBy(accessibility = "Swipe-screen")

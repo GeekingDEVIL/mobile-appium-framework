@@ -1,0 +1,1 @@
+[{"values":["Regression - app under test"],"name":"suite"},{"values":["17.0.21.1"],"name":"java.version"},{"values":["android-emulator"],"name":"profile"},{"values":["emulator-5554"],"name":"device"},{"values":["android"],"name":"platform"},{"values":["LOCAL"],"name":"target"},{"values":["14"],"name":"os.version"}]

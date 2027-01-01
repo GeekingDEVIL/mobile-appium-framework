@@ -10,6 +10,9 @@ WORKDIR /framework
 COPY --from=deps /root/.m2 /root/.m2
 COPY pom.xml .
 COPY src ./src
+# go-offline cannot see what Surefire resolves at run time (the TestNG provider, the AspectJ agent). Running the
+# unit suite once puts those in the image, and fails the build if the framework itself is broken.
+RUN mvn -B test -Dsuite=unit
 ENV MOBILE_APPIUM_START=false \
     MOBILE_TARGET=local \
     MOBILE_PLATFORM=android \

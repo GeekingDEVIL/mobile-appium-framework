@@ -74,4 +74,11 @@ public class GestureMathTest {
         assertThat(GestureMath.centerWithin(carousel, new Rectangle(0, 1098, 774, 919))).isTrue();
         assertThat(GestureMath.centerWithin(carousel, new Rectangle(919, 1098, 774, 161))).as("peeking slide").isFalse();
     }
+
+    @Test
+    public void scrollStrokeStartsBelowTheCarousel() {
+        // Bounds from a Pixel emulator: the scrollable screen, and the carousel's bottom edge inside it.
+        Stroke s = GestureMath.swipe(new Rectangle(0, 63, 2090, 1080), Direction.UP, 0.8);
+        assertThat(s.start().getY()).isGreaterThan(1852);
+    }
 }

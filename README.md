@@ -34,7 +34,7 @@ a carousel, a drag-and-drop puzzle, a web view, deep links.
 | | |
 | --- | --- |
 | **What** | Cross-platform mobile test framework with platform-specific locators behind one screen interface |
-| **Key numbers** | 19 device tests + 52 framework unit tests, Android and iOS, 3 run targets (emulator, simulator, cloud farm) |
+| **Key numbers** | 19 device tests + 53 framework unit tests, Android and iOS, 3 run targets (emulator, simulator, cloud farm) |
 | **Stack** | Java 17 · Appium 4 / java-client 11 · UiAutomator2 · XCUITest · TestNG · Allure · GitHub Actions |
 | **What it proves** | Capabilities as profiles, a session factory that picks the driver, deep links over menu navigation, deterministic unit coverage of the framework itself |
 | **Run it** | `make smoke` with an emulator up, or `make unit` with no device |
@@ -62,7 +62,7 @@ a carousel, a drag-and-drop puzzle, a web view, deep links.
 | **Hybrid apps** | Context switching into `WEBVIEW_*` and back, by prefix, because the exact name is vendor-specific. |
 | **App lifecycle & deep links** | `mobile: backgroundApp`, `queryAppState`, `terminateApp`, `activateApp`, `deepLink`, same code both platforms. |
 | **Failure forensics** | Screenshot, page source and the device log tail (logcat / syslog) attached to Allure on every failure; a retry analyzer whose attempts are visible in the report. |
-| **Quality gates** | `-Xlint:all -Werror`: the compiler is the linter. 52 device-free unit tests cover config precedence, profiles, capabilities, gesture maths, locators, retries, the screen contract and a real Appium server start. |
+| **Quality gates** | `-Xlint:all -Werror`: the compiler is the linter. 53 device-free unit tests cover config precedence, profiles, capabilities, gesture maths, locators, retries, the screen contract and a real Appium server start. |
 
 ## Architecture
 
@@ -148,13 +148,13 @@ Bash or WSL2. The Docker emulator needs KVM, so use a Linux host for that route.
 | `DragTests` | 2 | smoke, regression | a piece snaps into its zone; the whole puzzle solves and resets |
 | `NavigationTests` | 4 | smoke, regression | launches on Home; deep links `wdio://forms` and `wdio://login`; background/foreground keeps state; terminate/relaunch |
 | `WebViewTests` | 1 | regression | switch to the `WEBVIEW_*` context, read title and URL, switch back |
-| `unit/*` | 52 | unit | config precedence, device profiles, capabilities for all three targets, gesture maths, XPath quoting, retry analyzer, the screen contract, a real Appium server start and `/status` |
+| `unit/*` | 53 | unit | config precedence, device profiles, capabilities for all three targets, gesture maths, XPath quoting, retry analyzer, the screen contract, a real Appium server start and `/status` |
 
 ## CI
 
 | Job | Runner | What happens |
 | --- | --- | --- |
-| **unit** | ubuntu | compile with `-Werror`, 52 unit tests, real Appium server start, JUnit summary, Allure results |
+| **unit** | ubuntu | compile with `-Werror`, 53 unit tests, real Appium server start, JUnit summary, Allure results |
 | **android** | ubuntu + KVM | Appium 4 + UiAutomator2, API 34 Pixel 6 emulator via `reactivecircus/android-emulator-runner` with a cached AVD snapshot, APK downloaded from the demo app release, smoke suite (regression via `workflow_dispatch`) |
 | **ios** | macos-15 | weekly schedule or manual: Appium + XCUITest, boots an iPhone 16 simulator, runs the suite |
 | **docker** | ubuntu | builds the runner image and runs the unit suite offline inside it |
@@ -173,6 +173,9 @@ Bash or WSL2. The Docker emulator needs KVM, so use a Linux host for that route.
 - **React Native `testID` is a trap on Android.** It surfaces as `resource-id` *without* the package prefix,
   which UiAutomator2's `id` strategy would wrongly prepend. `Locators.testId` matches the attribute directly;
   elements with an accessibility label use the plain accessibility id on both platforms.
+- **Gestures are checked by their result.** On a slow emulator the finger can rest just long enough before it
+  lifts for Android to report zero speed, and a paging carousel then snaps back. `SwipeScreen` repeats a swipe
+  that changed nothing, and page scrolls start below the carousel, which claims drags in every direction.
 - **Verification on the receiver, enforcement in a test.** The `ScreenContractTest` reads the screen classes
   by reflection and fails the build if any element lacks an Android or iOS locator or is not private. The
   cross-platform promise is checked, not assumed.

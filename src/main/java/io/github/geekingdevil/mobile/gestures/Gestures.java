@@ -51,9 +51,12 @@ public class Gestures {
         stroke(stroke.start(), stroke.end(), SWIPE_DURATION);
     }
 
-    /** Swipe until {@code locator} is present and displayed, or give up after {@code maxSwipes}. */
+    /**
+     * Swipe inside {@code area} until {@code locator} is present and displayed, or give up after {@code maxSwipes}.
+     * Strokes start close to the area's edge, so widgets in the middle that claim drags do not swallow the scroll.
+     */
     @Step("Scroll {direction} until element is visible")
-    public WebElement scrollUntilVisible(By locator, Direction direction, int maxSwipes) {
+    public WebElement scrollUntilVisible(By locator, Rectangle area, Direction direction, int maxSwipes) {
         for (int i = 0; i <= maxSwipes; i++) {
             List<WebElement> found = driver.findElements(locator);
             for (WebElement candidate : found) {
@@ -62,7 +65,7 @@ public class Gestures {
                 }
             }
             if (i < maxSwipes) {
-                swipe(screen(), direction, 0.5);
+                swipe(area, direction, 0.8);
             }
         }
         throw new NoSuchElementException("Element " + locator + " not visible after " + maxSwipes + " swipes " + direction);

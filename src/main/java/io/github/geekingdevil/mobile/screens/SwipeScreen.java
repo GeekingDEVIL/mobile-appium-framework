@@ -22,6 +22,8 @@ public class SwipeScreen extends BaseScreen {
     public static final List<String> CARD_TITLES = List.of(
             "Fully Open Source", "Great community", "JS.Foundation", "Support Videos", "Extendable", "Compatible");
 
+    private static final int MAX_SWIPE_ATTEMPTS = 3;
+
     @AndroidFindBy(accessibility = "Swipe-screen")
     @iOSXCUITFindBy(accessibility = "Swipe-screen")
     private WebElement screen;
@@ -44,10 +46,21 @@ public class SwipeScreen extends BaseScreen {
         return screen;
     }
 
+    /**
+     * Swipe one card along. The carousel only turns the page if the finger is still moving when it lifts; a slow
+     * emulator can stretch the gap before the lift past Android's 40 ms "finger stopped" limit, and the card then
+     * snaps back. A snapped-back swipe is repeated, as a user would do, so this never moves more than one card.
+     */
     @Step("Swipe the carousel {direction}")
     public SwipeScreen swipeCarousel(Direction direction) {
-        gestures.swipe(visible(carousel), direction);
-        waitUntilCarouselSettles();
+        String before = activeCardTitle();
+        for (int attempt = 1; attempt <= MAX_SWIPE_ATTEMPTS; attempt++) {
+            gestures.swipe(visible(carousel), direction);
+            waitUntilCarouselSettles();
+            if (!activeCardTitle().equals(before)) {
+                break;
+            }
+        }
         return this;
     }
 
@@ -80,7 +93,8 @@ public class SwipeScreen extends BaseScreen {
             case ANDROID -> By.xpath("//*[@content-desc='WebdriverIO logo']");
             case IOS -> By.id("WebdriverIO logo");
         };
-        return gestures.scrollUntilVisible(logo, Direction.UP, Config.get().maxSwipes()).isDisplayed();
+        // The carousel claims drags in every direction, so the stroke has to start below it.
+        return gestures.scrollUntilVisible(logo, visible(screen).getRect(), Direction.UP, Config.get().maxSwipes()).isDisplayed();
     }
 
     /** The slide also holds an icon glyph and a subtitle, so pick the text that is a known title. */

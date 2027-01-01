@@ -143,7 +143,7 @@ Bash or WSL2. The Docker emulator needs KVM, so use a Linux host for that route.
 | Class | Tests | Groups | What it proves |
 | --- | --- | --- | --- |
 | `LoginTests` | 6 | smoke, regression | success alert on valid login and sign-up; three validation cases from a data provider; password mismatch |
-| `FormsTests` | 4 | smoke, regression | typed text echoed; switch state and label; dropdown (Android dialog vs iOS picker wheel); active button alert, inactive disabled |
+| `FormsTests` | 4 | smoke, regression | typed text echoed; switch state and label; dropdown (Android dialog vs iOS picker wheel); active button alert, inactive does nothing |
 | `SwipeTests` | 2 | smoke, regression | carousel advances one card per swipe and comes back; vertical scroll reaches the logo below the fold |
 | `DragTests` | 2 | smoke, regression | a piece snaps into its zone; the whole puzzle solves and resets |
 | `NavigationTests` | 4 | smoke, regression | launches on Home; deep links `wdio://forms` and `wdio://login`; background/foreground keeps state; terminate/relaunch |

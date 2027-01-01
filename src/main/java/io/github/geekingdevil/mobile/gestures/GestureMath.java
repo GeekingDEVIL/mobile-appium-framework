@@ -65,7 +65,8 @@ public final class GestureMath {
         return points;
     }
 
-    /** True when {@code inner}'s centre lies inside {@code outer}; used to tell the active carousel card. */
+    /** True when {@code inner}'s centre lies inside {@code outer}; with the carousel as inner and a slide
+     * as outer it tells the slide on show. */
     public static boolean centerWithin(Rectangle inner, Rectangle outer) {
         Point c = center(inner);
         return c.getX() >= outer.getX() && c.getX() <= outer.getX() + outer.getWidth()

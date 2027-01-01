@@ -5,6 +5,7 @@ import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import io.github.geekingdevil.mobile.alerts.NativeAlert;
 import io.qameta.allure.Step;
+import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -40,6 +41,11 @@ public class FormsScreen extends BaseScreen {
     @AndroidFindBy(accessibility = "Dropdown")
     @iOSXCUITFindBy(accessibility = "Dropdown")
     private WebElement dropdown;
+
+    // The accessible "Dropdown" wrapper has no text of its own; the chosen label sits in this inner field.
+    @AndroidFindBy(xpath = "//*[@resource-id='text_input']")
+    @iOSXCUITFindBy(accessibility = "text_input")
+    private WebElement dropdownValue;
 
     @AndroidFindBy(accessibility = "button-Active")
     @iOSXCUITFindBy(accessibility = "button-Active")
@@ -105,7 +111,7 @@ public class FormsScreen extends BaseScreen {
     }
 
     public String selectedDropdownValue() {
-        return visible(dropdown).getText();
+        return visible(dropdownValue).getText();
     }
 
     @Step("Tap the Active button")
@@ -114,8 +120,14 @@ public class FormsScreen extends BaseScreen {
         return NativeAlert.waitFor(driver, timeout);
     }
 
-    public boolean isInactiveButtonEnabled() {
-        return visible(inactiveButton).isEnabled();
+    /**
+     * The app greys this button out and ignores the tap, but never marks it disabled for accessibility, so
+     * {@code isEnabled()} is true. What can be checked is the behaviour: no alert within {@code within}.
+     */
+    @Step("Tap the Inactive button")
+    public boolean tapInactiveOpensAlert(Duration within) {
+        tap(inactiveButton);
+        return NativeAlert.appearsWithin(driver, within);
     }
 
     private static String quote(String s) {

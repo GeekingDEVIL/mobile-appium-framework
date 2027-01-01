@@ -4,11 +4,14 @@ import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import io.github.geekingdevil.mobile.config.Config;
+import io.github.geekingdevil.mobile.config.Platform;
 import io.github.geekingdevil.mobile.gestures.Direction;
 import io.github.geekingdevil.mobile.gestures.GestureMath;
+import io.github.geekingdevil.mobile.util.Waits;
 import io.qameta.allure.Step;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
@@ -27,9 +30,10 @@ public class SwipeScreen extends BaseScreen {
     @iOSXCUITFindBy(accessibility = "Carousel")
     private WebElement carousel;
 
-    @AndroidFindBy(accessibility = "card")
-    @iOSXCUITFindBy(accessibility = "card")
-    private List<WebElement> cards;
+    // Each slide wraps an empty "card" frame plus its texts, so the slide, not the card, is what holds the title.
+    @AndroidFindBy(xpath = "//*[starts-with(@resource-id, '__CAROUSEL_ITEM_')]")
+    @iOSXCUITFindBy(iOSNsPredicate = "name BEGINSWITH '__CAROUSEL_ITEM_'")
+    private List<WebElement> slides;
 
     public SwipeScreen(AppiumDriver driver) {
         super(driver);
@@ -43,21 +47,31 @@ public class SwipeScreen extends BaseScreen {
     @Step("Swipe the carousel {direction}")
     public SwipeScreen swipeCarousel(Direction direction) {
         gestures.swipe(visible(carousel), direction);
+        waitUntilCarouselSettles();
         return this;
     }
 
-    /** Title of the card whose centre sits inside the carousel's bounds, i.e. the one the user sees. */
+    /** Title, upper-cased as the app shows it, of the slide that covers the middle of the carousel. */
     public String activeCardTitle() {
+        return Waits.until(driver, timeout, "a titled slide in the middle of the carousel", d -> {
+            WebElement slide = activeSlide();
+            return slide == null ? null : slideTitle(slide);
+        });
+    }
+
+    private WebElement activeSlide() {
         Rectangle bounds = visible(carousel).getRect();
-        for (WebElement card : cards) {
-            if (card.isDisplayed() && GestureMath.centerWithin(card.getRect(), bounds)) {
-                String title = cardTitle(card);
-                if (!title.isBlank()) {
-                    return title;
-                }
-            }
-        }
-        throw new IllegalStateException("No card is centred in the carousel");
+        return slides.stream().filter(s -> GestureMath.centerWithin(bounds, s.getRect())).findFirst().orElse(null);
+    }
+
+    /** Settled means the middle slide is in the same place on two polls in a row. */
+    private void waitUntilCarouselSettles() {
+        AtomicReference<Rectangle> previous = new AtomicReference<>();
+        Waits.until(driver, timeout, "the carousel to stop moving", d -> {
+            WebElement slide = activeSlide();
+            Rectangle now = slide == null ? null : slide.getRect();
+            return now != null && now.equals(previous.getAndSet(now));
+        });
     }
 
     @Step("Scroll down to the WebdriverIO logo")
@@ -69,11 +83,12 @@ public class SwipeScreen extends BaseScreen {
         return gestures.scrollUntilVisible(logo, Direction.UP, Config.get().maxSwipes()).isDisplayed();
     }
 
-    private String cardTitle(WebElement card) {
-        // The card's first text node is the upper-cased title.
-        List<WebElement> texts = card.findElements(platform == io.github.geekingdevil.mobile.config.Platform.ANDROID
-                ? By.className("android.widget.TextView")
-                : By.className("XCUIElementTypeStaticText"));
-        return texts.isEmpty() ? "" : texts.get(0).getText().toUpperCase(Locale.ROOT);
+    /** The slide also holds an icon glyph and a subtitle, so pick the text that is a known title. */
+    private String slideTitle(WebElement slide) {
+        By texts = By.className(platform == Platform.ANDROID ? "android.widget.TextView" : "XCUIElementTypeStaticText");
+        return slide.findElements(texts).stream()
+                .map(text -> text.getText().toUpperCase(Locale.ROOT))
+                .filter(text -> CARD_TITLES.stream().anyMatch(title -> title.toUpperCase(Locale.ROOT).equals(text)))
+                .findFirst().orElse(null);
     }
 }

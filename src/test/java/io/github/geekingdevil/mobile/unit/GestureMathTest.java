@@ -69,8 +69,9 @@ public class GestureMathTest {
 
     @Test
     public void centerWithinTellsTheActiveCarouselCard() {
-        Rectangle carousel = new Rectangle(0, 300, 400, 1000);
-        assertThat(GestureMath.centerWithin(new Rectangle(100, 350, 300, 800), carousel)).isTrue();
-        assertThat(GestureMath.centerWithin(new Rectangle(950, 350, 300, 800), carousel)).as("mostly off-screen").isFalse();
+        // Bounds from a Pixel emulator (x, y, height, width): slide 0 on show, slide 1 peeking in from the right.
+        Rectangle carousel = new Rectangle(0, 1098, 774, 1080);
+        assertThat(GestureMath.centerWithin(carousel, new Rectangle(0, 1098, 774, 919))).isTrue();
+        assertThat(GestureMath.centerWithin(carousel, new Rectangle(919, 1098, 774, 161))).as("peeking slide").isFalse();
     }
 }

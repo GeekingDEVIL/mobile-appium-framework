@@ -9,6 +9,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import java.time.Duration;
 import org.testng.annotations.Test;
 
 @Epic("Native demo app")
@@ -48,10 +49,10 @@ public class FormsTests extends BaseTest {
 
     @Test(groups = {"smoke", "forms"})
     @Severity(SeverityLevel.NORMAL)
-    @Story("Active button opens an alert, inactive button is disabled")
-    public void activeButtonOpensAlertAndInactiveIsDisabled() {
+    @Story("Active button opens an alert, inactive button does nothing")
+    public void activeButtonOpensAlertAndInactiveDoesNot() {
         FormsScreen forms = tabBar.openForms();
-        assertThat(forms.isInactiveButtonEnabled()).as("inactive button enabled").isFalse();
+        assertThat(forms.tapInactiveOpensAlert(Duration.ofSeconds(2))).as("inactive button opened an alert").isFalse();
         NativeAlert alert = forms.tapActive();
         assertThat(alert.title()).isEqualTo(FormsScreen.ACTIVE_ALERT_TITLE);
         assertThat(alert.message()).isEqualTo(FormsScreen.ACTIVE_ALERT_MESSAGE);

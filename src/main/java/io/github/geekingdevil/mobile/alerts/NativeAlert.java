@@ -9,6 +9,7 @@ import io.qameta.allure.Step;
 import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -18,7 +19,10 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  */
 public final class NativeAlert {
 
-    private static final By ANDROID_TITLE = By.id("android:id/alertTitle");
+    // Stock Android titles are android:id/alertTitle, AppCompat's are <app>:id/alertTitle, and React Native's own
+    // accessible title is <app>:id/alert_title.
+    private static final By ANDROID_TITLE = By.xpath(
+            "//*[contains(@resource-id, ':id/alertTitle') or contains(@resource-id, ':id/alert_title')]");
     private static final By ANDROID_MESSAGE = By.id("android:id/message");
     private static final By IOS_ALERT = By.className("XCUIElementTypeAlert");
 
@@ -34,6 +38,16 @@ public final class NativeAlert {
     public static NativeAlert waitFor(AppiumDriver driver, Duration timeout) {
         Waits.until(driver, timeout).withMessage("native alert").until(ExpectedConditions.alertIsPresent());
         return new NativeAlert(driver);
+    }
+
+    /** Whether an alert shows up within {@code within}; for asserting that an action opens none. */
+    public static boolean appearsWithin(AppiumDriver driver, Duration within) {
+        try {
+            Waits.until(driver, within).until(ExpectedConditions.alertIsPresent());
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public static boolean isPresent(AppiumDriver driver) {

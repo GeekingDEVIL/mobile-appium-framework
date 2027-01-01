@@ -22,13 +22,12 @@ public class LoginScreen extends BaseScreen {
     @iOSXCUITFindBy(accessibility = "Login-screen")
     private WebElement screen;
 
-    // The two mode switches carry a React Native testID, not an accessibility label.
-    @AndroidFindBy(xpath = "//*[@resource-id='login-container']")
-    @iOSXCUITFindBy(accessibility = "login-container")
+    @AndroidFindBy(accessibility = "button-login-container")
+    @iOSXCUITFindBy(accessibility = "button-login-container")
     private WebElement loginTab;
 
-    @AndroidFindBy(xpath = "//*[@resource-id='sign-up-container']")
-    @iOSXCUITFindBy(accessibility = "sign-up-container")
+    @AndroidFindBy(accessibility = "button-sign-up-container")
+    @iOSXCUITFindBy(accessibility = "button-sign-up-container")
     private WebElement signUpTab;
 
     @AndroidFindBy(accessibility = "input-email")

@@ -37,7 +37,7 @@ a carousel, a drag-and-drop puzzle, a web view, deep links.
 | **Key numbers** | 19 device tests + 52 framework unit tests, Android and iOS, 3 run targets (emulator, simulator, cloud farm) |
 | **Stack** | Java 17 · Appium 4 / java-client 11 · UiAutomator2 · XCUITest · TestNG · Allure · GitHub Actions |
 | **What it proves** | Capabilities as profiles, a session factory that picks the driver, deep links over menu navigation, deterministic unit coverage of the framework itself |
-| **Run it** | `mvn test -Pandroid-emulator` with an emulator up, or `mvn test -Punit` with no device |
+| **Run it** | `make smoke` with an emulator up, or `make unit` with no device |
 
 ## Contents
 
@@ -131,6 +131,13 @@ Every switch is a system property or a `MOBILE_*` environment variable (`-Dappiu
 | `wait.explicit.seconds`, `retry.count`, `gesture.max.swipes` | `15`, `1`, `8` | tuning |
 | `cloud.user`, `cloud.key`, `cloud.region`, `build.name` | | device-farm credentials and labels |
 
+### macOS and Windows
+
+Java 17, Maven and Node 22.22 or newer (for Appium 4) are the prerequisites everywhere. macOS runs everything, and is
+the only place the iOS suite can run, because simulators need Xcode. On Windows the `mvn` commands work in PowerShell
+with an Android emulator from Android Studio (quote each `-D` argument); `make` and `scripts/download-app.sh` need Git
+Bash or WSL2. The Docker emulator needs KVM, so use a Linux host for that route.
+
 ## Test coverage
 
 | Class | Tests | Groups | What it proves |
@@ -191,4 +198,4 @@ portfolio is how I work: every suite targets a real system, finds real defects, 
 
 ## License
 
-MIT
+[MIT](LICENSE). Use it, fork it, point it at your own app; attribution is appreciated but not required.
